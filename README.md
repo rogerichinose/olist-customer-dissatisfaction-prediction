@@ -18,7 +18,7 @@ Abra `Olist_entrega2_final.ipynb` no Colab, ajuste `data_path`, instale as depen
 Dados históricos, ausência de snapshots de catálogo/pagamento, seleção por disponibilidade de avaliações e exclusividade de clientes. O teste já foi consultado, portanto não é prospectivo independente. A otimização reutiliza a validação. Escores não são probabilidades calibradas. Não há impacto causal comprovado; teste A/B proposto, não realizado.
 
 ## Status
-Entrega 2 executada em 25/11/2026; revisão de código e interpretação preparada após feedback. Reexecução integral em 01/12/2026 concluída; métricas e simulação financeira conferidas nos outputs salvos. Publicação dos CSVs e aprovação do tutor pendentes. API e deploy não integram esta entrega.
+Entrega 2 executada inicialmente em 25/11/2026 e revisada após feedback do tutor. Reexecução integral em 01/12/2026 concluída, com métricas e simulação financeira conferidas nos outputs salvos. Os conjuntos processados de treino, validação e teste estão disponíveis no repositório, acompanhados do documento [DATA_LICENSE.md](DATA_LICENSE.md). A base elegível completa permanece armazenada localmente por precaução de privacidade. Aprovação do tutor pendente. API e deploy não integram esta entrega.
 
 ## Resultados operacionais e econômicos
 

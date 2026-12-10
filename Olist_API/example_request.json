@@ -1,0 +1,31 @@
+{
+  "features": {
+    "item_count": 4.0,
+    "unique_products": 2.0,
+    "unique_sellers": 2.0,
+    "total_price": 418.7,
+    "total_freight": 44.0,
+    "payment_count": 1.0,
+    "payment_types_count": 1.0,
+    "max_installments": 1.0,
+    "main_payment_type": "credit_card",
+    "customer_state": "SP",
+    "category_count": 1.0,
+    "total_weight_g": 3750.0,
+    "max_weight_g": 950.0,
+    "total_volume_cm3": 36166.0,
+    "max_volume_cm3": 9936.0,
+    "avg_photos_qty": 1.75,
+    "avg_description_length": 326.5,
+    "same_state_ratio": 0.75,
+    "avg_distance_km": 319.5200170313,
+    "purchase_hour": 22,
+    "purchase_dayofweek": 4,
+    "purchase_month": 4,
+    "approval_delay_hours": 69.8613888889,
+    "estimated_delivery_days": 26.0702083333,
+    "freight_ratio": 0.1050871746,
+    "main_product_category": "bed_bath_table",
+    "missing_product_info": 0
+  }
+}

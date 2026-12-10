@@ -1,6 +1,25 @@
-# Olist — Predição antecipada de insatisfação
+# Olist — Predição antecipada de insatisfação em e-commerce
 
-Projeto final do MBA TripleTen — Entrega 2, revisão após feedback.
+**Machine Learning · Data Science · FastAPI · Responsible AI**
+
+**Autor:** Roger Ichinose | Projeto final TripleTen aprovado em dezembro de 2026.
+
+**API pública:** deploy pendente. A aplicação já foi validada localmente em 10/12/2026.
+
+Sistema experimental de priorização de pedidos com risco de avaliações negativas, da integração de dados à disponibilização do modelo por API. O objetivo é orientar a capacidade limitada de atendimento preventivo, não automatizar decisões sobre clientes.
+
+## Resultados em destaque
+
+| Indicador | Resultado |
+|---|---:|
+| Pedidos elegíveis | 97.808 |
+| Features | 27 |
+| AP no teste retrospectivo | 0,1806 |
+| Prevalência no teste | 10,76% |
+| Lift no Top 2.000 | 2,0809 |
+| Testes automatizados da API | 10/10 aprovados |
+
+**Tecnologias:** Python, pandas, NumPy, scikit-learn, LightGBM, Optuna, SHAP, FastAPI, Uvicorn, pytest, joblib, Git e Docker (configuração preparada, build pendente).
 
 ## Problema e objetivo
 Priorizar pedidos aprovados com risco de avaliação de 1 ou 2 estrelas para equipes de operações, logística e experiência do cliente. Unidade de análise: pedido. Target binário `bad_review`: 1 para notas 1–2, 0 para notas 3–5. A previsão pretende utilizar atributos disponíveis no momento da aprovação, antes da logística; a disponibilidade histórica de alguns atributos ainda precisa ser validada.
@@ -17,8 +36,13 @@ Abra `Olist_entrega2_final_validada.ipynb` no Colab, ajuste `data_path`, instale
 ## Limitações
 Dados históricos, ausência de snapshots de catálogo/pagamento, seleção por disponibilidade de avaliações e exclusividade de clientes. O teste já foi consultado, portanto não é prospectivo independente. A otimização reutiliza a validação. Escores não são probabilidades calibradas. Não há impacto causal comprovado; teste A/B proposto, não realizado.
 
-## Status
-Revisão após feedback do tutor e reexecução integral em 08/12/2026 concluídas. Os resultados finais foram conferidos nos outputs salvos da nova execução e permaneceram consistentes com a execução anterior. Os três CSVs processados disponíveis no pacote foram conferidos quanto a dimensões, target e ausências na revisão anterior; a correspondência com os arquivos recém-exportados e a publicação da versão atual no GitHub ainda devem ser confirmadas. Aprovação do tutor pendente. A base elegível completa permanece local por precaução de privacidade. Consulte [DATA_LICENSE.md](DATA_LICENSE.md). API e deploy não integram esta entrega.
+## Status e rastreabilidade
+
+- Reexecução integral do notebook acadêmico em 08/12/2026, sem erros registrados nos outputs salvos.
+- Projeto aprovado pelo tutor; extensão de portfólio desenvolvida posteriormente.
+- Os três CSVs processados foram conferidos quanto a dimensões, target e ausências na revisão anterior. A recuperação do modelo em 10/12 reproduziu AP e ROC-AUC compatíveis com os resultados aprovados; isso não comprova igualdade individual dos escores.
+- A base elegível completa permanece local por precaução de privacidade. Consulte [DATA_LICENSE.md](DATA_LICENSE.md).
+- API validada localmente; build Docker, deploy e validação pública ainda pendentes.
 
 ## Resultados operacionais e econômicos
 
@@ -34,3 +58,91 @@ A filtragem geográfica descartou 12.952 registros de coordenadas incompatíveis
 
 ## Indicadores de negócio
 Avaliar lift e precisão em capacidade fixa de alertas, custo por intervenção, redução incremental de avaliações negativas e saldo econômico em teste A/B prospectivo. O critério de avanço é benefício econômico e segurança operacional sustentados, não acurácia isolada.
+
+## Auditoria regional e mitigação experimental
+
+A avaliação regional revelou taxas de alerta desproporcionais: em UFs do Nordeste e no RJ, o tutor destacou taxas de alerta de três a quatro vezes as de SP/MG, mesmo com prevalências semelhantes. Isso pode concentrar contatos desnecessários em certas regiões. Distância, frete e prazo são hipóteses explicativas, não causas demonstradas.
+
+Foi avaliada uma política experimental de limiares por UF, definida na validação com teto de FPR de 20% para grupos elegíveis e limiar global de 0,45 como fallback quando a amostra é insuficiente. A FPR é a proporção de pedidos realmente negativos para o alvo (notas 3–5) que recebem alerta.
+
+| Teste retrospectivo (18.375 pedidos) | Global original | Regional experimental |
+|---|---:|---:|
+| Alertas | 3.865 | 2.930 |
+| Verdadeiros positivos | 657 | 569 |
+| Falsos positivos | 3.208 | 2.361 |
+| Falsos negativos | 1.321 | 1.409 |
+| Precisão | 17,00% | 19,42% |
+| Recall | 33,22% | 28,77% |
+| FPR | 19,56% | 14,40% |
+
+A política reduziu 847 falsos positivos (26,40%), ao custo de 88 casos positivos adicionais não detectados. No RJ, a FPR caiu de 39,85% para 11,03%; na Bahia, de 44,72% para 11,51%. O Maranhão permaneceu com FPR de 55,06%, ilustrando a limitação do fallback. O teto foi respeitado pelas UFs contempladas no teste, não por todas as UFs.
+
+**Critério proposto de liberação:** avaliar prospectivamente FPR por UF, com suporte amostral e intervalos de incerteza, investigar grupos fora do teto experimental de 20% e não liberar intervenções automáticas nesses grupos sem revisão. Comparar com limiar global de volume equivalente, além de recall, precisão e impacto econômico. A política regional não foi adotada na API e não comprova equidade ou benefício causal.
+
+## API de Machine Learning
+
+A API recebe as 27 features já calculadas de um pedido (não dados brutos), aplica o pipeline serializado e retorna escore, alerta, limiar e política.
+
+```mermaid
+flowchart LR
+    A[Pedido: 27 features] --> B[FastAPI: validação]
+    B --> C[Pipeline: pré-processamento]
+    C --> D[Random Forest otimizado]
+    D --> E[Limiar global 0.45]
+    E --> F[Resposta JSON]
+```
+
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| GET | `/health` | Disponibilidade |
+| POST | `/predict` | Previsão |
+| GET | `/docs` | Documentação interativa Swagger |
+
+### Execução local
+
+Com Python 3.13 e um ambiente virtual isolado ativo, execute a partir da raiz do repositório:
+
+```bash
+cd Olist_API
+python -m pip install -r requirements.txt
+python -m pip check
+python -m pytest test_api.py -v
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Em outro terminal (Bash ou equivalente), na pasta `Olist_API`:
+
+```bash
+curl http://127.0.0.1:8000/health
+curl -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' --data-binary '@example_request.json'
+```
+
+Resposta observada no teste HTTP de 10/12/2026:
+
+```json
+{"risk_score": 0.7679854920187972, "alert": 1, "threshold": 0.45, "policy": "global_original"}
+```
+
+O escore de 76,80% supera o limiar, mas não representa uma probabilidade comprovadamente calibrada. Carregue somente artefatos joblib de origem confiável.
+
+### Evidências de validação
+
+Em ambiente isolado Python 3.13.18, `pip check` não detectou conflitos e os dez testes pytest passaram em 9,02 segundos: health, previsão, campos ausentes e extras, tipos, booleanos, categorias, horário, nulos e documentação. Uvicorn respondeu às requisições HTTP de health e previsão. Evidências em [Olist_validacao_API_local.ipynb](Olist_validacao_API_local.ipynb). Docker e Render ainda não foram validados; a API é uma demonstração acadêmica, não um serviço de produção.
+
+## Organização do repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| [Olist_entrega1_validada.ipynb](Olist_entrega1_validada.ipynb) | Diagnóstico e preparação |
+| [Olist_entrega2_final_validada.ipynb](Olist_entrega2_final_validada.ipynb) | Modelagem e otimização aprovadas |
+| [Olist_validacao_API_local.ipynb](Olist_validacao_API_local.ipynb) | Auditoria regional e validação local |
+| [Olist_API/](Olist_API/) | Aplicação, testes, modelo, exemplo JSON, dependências e configuração Docker/Render |
+| [olist_processed/](olist_processed/) | Treino, validação e teste processados |
+| [Relatórios/](Relat%C3%B3rios/) | Transcrições das avaliações acadêmicas, sujeitas à autorização de publicação |
+| [Dicionario_Olist.md](Dicionario_Olist.md) | Dicionário de dados |
+| [DATA_LICENSE.md](DATA_LICENSE.md) | Licença e atribuição |
+| `requirements.txt` | Dependências do notebook acadêmico |
+
+## Próximos passos
+
+Validar build Docker, publicar demonstração no Render, testar endpoints públicos e atualizar o endereço no início deste documento. Para uso operacional, validar disponibilidade temporal das features, calibração, estabilidade regional e benefício incremental em teste prospectivo controlado.

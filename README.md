@@ -4,7 +4,9 @@
 
 **Autor:** Roger Ichinose | Projeto final TripleTen aprovado em dezembro de 2026.
 
-**API pública:** deploy pendente. A aplicação já foi validada localmente em 10/12/2026.
+**API pública:** [Swagger — documentação interativa](https://olist-prediction-api-7n7n.onrender.com/docs) · [Health check](https://olist-prediction-api-7n7n.onrender.com/health)
+
+**Deploy:** Render, via Docker, concluído em 10/12/2026. Demonstração acadêmica em hospedagem gratuita; o primeiro acesso após inatividade pode demorar.
 
 Sistema experimental de priorização de pedidos com risco de avaliações negativas, da integração de dados à disponibilização do modelo por API. O objetivo é orientar a capacidade limitada de atendimento preventivo, não automatizar decisões sobre clientes.
 
@@ -19,7 +21,7 @@ Sistema experimental de priorização de pedidos com risco de avaliações negat
 | Lift no Top 2.000 | 2,0809 |
 | Testes automatizados da API | 10/10 aprovados |
 
-**Tecnologias:** Python, pandas, NumPy, scikit-learn, LightGBM, Optuna, SHAP, FastAPI, Uvicorn, pytest, joblib, Git e Docker (configuração preparada, build pendente).
+**Tecnologias:** Python, pandas, NumPy, scikit-learn, LightGBM, Optuna, SHAP, FastAPI, Uvicorn, pytest, joblib, Git e Docker e Render.
 
 ## Problema e objetivo
 Priorizar pedidos aprovados com risco de avaliação de 1 ou 2 estrelas para equipes de operações, logística e experiência do cliente. Unidade de análise: pedido. Target binário `bad_review`: 1 para notas 1–2, 0 para notas 3–5. A previsão pretende utilizar atributos disponíveis no momento da aprovação, antes da logística; a disponibilidade histórica de alguns atributos ainda precisa ser validada.
@@ -42,7 +44,7 @@ Dados históricos, ausência de snapshots de catálogo/pagamento, seleção por 
 - Projeto aprovado pelo tutor; extensão de portfólio desenvolvida posteriormente.
 - Os três CSVs processados foram conferidos quanto a dimensões, target e ausências na revisão anterior. A recuperação do modelo em 10/12 reproduziu AP e ROC-AUC compatíveis com os resultados aprovados; isso não comprova igualdade individual dos escores.
 - A base elegível completa permanece local por precaução de privacidade. Consulte [DATA_LICENSE.md](DATA_LICENSE.md).
-- API validada localmente; build Docker, deploy e validação pública ainda pendentes.
+- API validada localmente e no Render em 10/12/2026; deploy Docker concluído com sucesso (commit `bdc3655`).
 
 ## Resultados operacionais e econômicos
 
@@ -127,7 +129,33 @@ O escore de 76,80% supera o limiar, mas não representa uma probabilidade compro
 
 ### Evidências de validação
 
-Em ambiente isolado Python 3.13.18, `pip check` não detectou conflitos e os dez testes pytest passaram em 9,02 segundos: health, previsão, campos ausentes e extras, tipos, booleanos, categorias, horário, nulos e documentação. Uvicorn respondeu às requisições HTTP de health e previsão. Evidências em [Olist_validacao_API_local.ipynb](Olist_validacao_API_local.ipynb). Docker e Render ainda não foram validados; a API é uma demonstração acadêmica, não um serviço de produção.
+Em ambiente isolado Python 3.13.18, `pip check` não detectou conflitos e os dez testes pytest passaram em 9,02 segundos: health, previsão, campos ausentes e extras, tipos, booleanos, categorias, horário, nulos e documentação. Uvicorn respondeu às requisições HTTP de health e previsão. Evidências em [Olist_validacao_API_local.ipynb](Olist_validacao_API_local.ipynb). A API é uma demonstração acadêmica, não um serviço de produção.
+
+### Deploy e validação pública
+
+O serviço foi publicado no Render em 10/12/2026, a partir do commit `bdc3655`, utilizando Docker e a branch `main`. O painel registrou deploy bem-sucedido e inicialização do Uvicorn.
+
+| Verificação | Resultado observado |
+|---|---|
+| Build e deploy Docker no Render | Sucesso |
+| GET `/health` | HTTP 200; `status: ok`, 27 features |
+| GET `/docs` | Swagger acessível |
+| POST `/predict` | HTTP 200 |
+| Escore local | 0.7679854920187972 |
+| Escore remoto | 0.7679854920187972 |
+| Diferença absoluta no exemplo | 0 |
+| Alerta, limiar e política | Idênticos: 1, 0.45, `global_original` |
+
+A equivalência observada refere-se exclusivamente à requisição de exemplo, não a todo o conjunto de validação. Os dez testes automatizados foram executados localmente; não se afirma que a suíte completa foi executada remotamente.
+
+Para reproduzir a verificação pública, execute na pasta `Olist_API`:
+
+```bash
+curl https://olist-prediction-api-7n7n.onrender.com/health
+curl -X POST https://olist-prediction-api-7n7n.onrender.com/predict -H 'Content-Type: application/json' --data-binary '@example_request.json'
+```
+
+A instância gratuita selecionada possui 0,1 CPU e 512 MB de RAM e pode entrar em suspensão após inatividade. Não há garantia de disponibilidade, desempenho ou capacidade para produção. Não envie dados pessoais ou confidenciais à demonstração pública.
 
 ## Organização do repositório
 
@@ -145,4 +173,4 @@ Em ambiente isolado Python 3.13.18, `pip check` não detectou conflitos e os dez
 
 ## Próximos passos
 
-Validar build Docker, publicar demonstração no Render, testar endpoints públicos e atualizar o endereço no início deste documento. Para uso operacional, validar disponibilidade temporal das features, calibração, estabilidade regional e benefício incremental em teste prospectivo controlado.
+A extensão de portfólio está publicada e os endpoints principais foram verificados. Como evolução técnica, ampliar os testes remotos, avaliar latência, concorrência e monitoramento. Para uso operacional, validar disponibilidade temporal das features, calibração, estabilidade regional e benefício incremental em teste prospectivo controlado.
